@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Estudio de Química</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #e5e7eb; /* light gray text */
+        }
+        .main-card {
+            background-color: #1f2937; /* dark gray */
+            border: 2px solid #D946EF; /* fuchsia border */
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.4); /* subtle fuchsia glow */
+        }
+        .rojo-tema {
+            border-color: #EF4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+        .fucsia-tema {
+            border-color: #D946EF;
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.4);
+        }
+        .progress-bar-bg {
+            background-color: #374151; /* gray-700 */
+        }
+        .progress-bar-fill-rojo {
+            background-color: #EF4444; /* red-500 */
+            transition: width 0.5s ease-in-out;
+        }
+        .progress-bar-fill-fucsia {
+            background-color: #D946EF; /* fuchsia-500 */
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Estilos para la animación del contenido */
+        .daily-content-animated {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .daily-content-animated.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Estilos para el calendario mejorado */
+        .calendar-btn {
+            background-color: #374151;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.3s;
+        }
+        .calendar-btn:hover:not(.active) {
+            background-color: #4b5563;
+        }
+        .calendar-btn.active {
+            background-color: #D946EF;
+            border-color: #D946EF;
+            color: #fff;
+            transform: scale(1.1);
+            font-weight: bold;
+        }
+        .calendar-btn.rojo.active {
+            background-color: #EF4444;
+            border-color: #EF4444;
+        }
+        /* Estilos para las pestañas de contenido */
+        .tab-btn {
+            background-color: transparent;
+            color: #9ca3af;
+            border-bottom: 2px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .tab-btn.active {
+            color: #fff;
+            border-bottom: 2px solid #D946EF;
+            font-weight: bold;
+        }
+        .tab-btn.rojo.active {
+            border-bottom: 2px solid #EF4444;
+        }
+
+        /* Estilo para el desplegable de soluciones */
+        details {
+            margin-top: 1rem;
+            background-color: #374151; /* gray-700 */
+            border-radius: 0.5rem;
+        }
+        summary {
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            color: #9ca3af; /* gray-400 */
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        summary:hover {
+            color: #e5e7eb; /* light gray */
+        }
+        details[open] summary {
+            border-bottom: 1px solid #4b5563; /* gray-600 */
+        }
+        details[open] div {
+            padding: 0.75rem 1rem;
+            color: #d1d5db; /* gray-300 */
+        }
+    </style>
+    <!-- Incluye KaTeX para renderizar fórmulas matemáticas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" xintegrity="sha384-G52zT8mN7y/G8z5w5E5p+w1z7z8g5z5p5z5p5z5p5z5p5z5p5z5p" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" xintegrity="sha384-G52zT8mN7y/G8z5w5E5p+w1z7z8g5z5p5z5p5z5p5z5p5z5p5z5p" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" xintegrity="sha384-R3P8JbU4v5kK2v5H5h4j5j5p5z5p5z5p5z5p5z5p5z5p" crossorigin="anonymous"></script>
+</head>
+<body class="p-4 sm:p-8 flex flex-col items-center min-h-screen">
+
+    <div class="max-w-4xl w-full space-y-8">
+        <header class="text-center">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-2">
+                Plan de Estudio de Química
+            </h1>
+            <p class="text-lg text-gray-400">
+                Guía Intensiva (14 Días)
+            </p>
+        </header>
+
+        <!-- Calendario, ahora en la parte superior y con más estilo -->
+        <div class="main-card p-6 rounded-3xl">
+            <h4 class="text-2xl font-bold text-center mb-4">Calendario de Estudio</h4>
+            <div id="calendar" class="grid grid-cols-7 gap-3">
+                <!-- Los botones del calendario se generarán aquí -->
+            </div>
+        </div>
+
+        <!-- Barra de Progreso -->
+        <div class="progress-bar-bg h-3 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full progress-bar-fill-fucsia"></div>
+        </div>
+
+        <main class="main-card p-6 sm:p-8 rounded-3xl transition-all duration-300">
+            <!-- Título del día, simplificado -->
+            <div class="flex justify-center items-center mb-6">
+                <h3 id="day-title" class="text-3xl font-bold text-center"></h3>
+            </div>
+
+            <!-- Pestañas de Teoría y Ejercicios -->
+            <div class="flex justify-center border-b border-gray-600 mb-6">
+                <button id="theory-tab-btn" class="tab-btn active">Teoría</button>
+                <button id="exercises-tab-btn" class="tab-btn">Ejercicios</button>
+            </div>
+
+            <hr class="border-gray-600 my-4">
+
+            <!-- Contenedor del contenido dinámico de cada día -->
+            <div id="daily-content" class="daily-content-animated space-y-8 text-gray-300">
+                <!-- El contenido de los días se cargará aquí con JavaScript -->
+            </div>
+
+            <!-- Botones de navegación en la parte inferior -->
+            <div class="flex justify-between mt-8">
+                <button id="prev-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-full transition-colors opacity-50 cursor-not-allowed">
+                    &larr; Anterior
+                </button>
+                <button id="next-btn" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold py-2 px-6 rounded-full transition-colors">
+                    Siguiente &rarr;
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const days = [
+            {
+                title: "Estructura Atómica y Modelos",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Teoría Atómica Moderna</h4>
+                    <p>
+                        La química moderna se asienta en la **teoría atómica**, la cual ha evolucionado a lo largo de los siglos. Desde la idea filosófica de Demócrito hasta los modelos científicos que conocemos hoy, la comprensión del átomo ha sido clave. El **átomo** es la unidad fundamental de la materia, compuesta por un denso **núcleo** central y una **corteza** de electrones que lo rodea.
+                    </p>
+                    <p class="mt-4">
+                        El núcleo contiene los **protones ($p^+$)**, con carga positiva, y los **neutrones ($n^0$)**, sin carga. Los **electrones ($e^-$)**, con carga negativa, se mueven en la corteza. La masa del átomo se concentra casi por completo en el núcleo.
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Identificando un Átomo: Z y A</h4>
+                    <p>
+                        Para identificar un átomo y sus variantes, usamos dos números clave:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Número Atómico (Z):</strong> Es el número de **protones** en el núcleo. Es lo que define a un elemento. Si un átomo es neutro, el número de electrones es igual al de protones ($e^- = Z$).</li>
+                            <li><strong>Número Másico (A):</strong> Es la suma de **protones y neutrones** en el núcleo. La fórmula es: $A = Z + n^0$.</li>
+                            <li><strong>Isótopos:</strong> Átomos del mismo elemento (mismo Z) con diferente número de neutrones (distinto A). Por ejemplo, el Carbono-12 ($_{6}^{12}C$) y el Carbono-14 ($_{6}^{14}C$).</li>
+                            <li><strong>Iones:</strong> Átomos que han ganado o perdido electrones, adquiriendo una carga neta. Un **catión** es un ion positivo (pierde electrones), y un **anión** es un ion negativo (gana electrones).</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Para el átomo de Bromo ($Br$) con $Z=35$ y $A=80$, calcula el número de protones, neutrones y electrones.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <ul>
+                                        <li>Protones ($p^+$): 35 (igual al número atómico, Z)</li>
+                                        <li>Electrones ($e^-$): 35 (igual a los protones en un átomo neutro)</li>
+                                        <li>Neutrones ($n^0$): $A - Z = 80 - 35 = 45$</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> Un átomo tiene 20 protones, 20 neutrones y 18 electrones. ¿Cuál es su número atómico (Z), número másico (A) y su carga neta? ¿Es un catión o un anión?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <ul>
+                                        <li>Número atómico ($Z$): 20 (igual al número de protones)</li>
+                                        <li>Número másico ($A$): $20 + 20 = 40$</li>
+                                        <li>Carga neta: $20$ protones $(+)$ y $18$ electrones $(-)$. La carga neta es $20 - 18 = +2$. Es un **catión**.</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> El átomo de Cloro-35 ($_{17}^{35}Cl$) y el Cloro-37 ($_{17}^{37}Cl$) son isótopos. ¿Qué tienen en común y en qué se diferencian?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Ambos tienen el mismo número de protones ($Z=17$) y electrones (17) y, por lo tanto, las mismas propiedades químicas. Se diferencian en su número de neutrones. El Cloro-35 tiene 18 neutrones ($35-17$), y el Cloro-37 tiene 20 neutrones ($37-17$).</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cuántos protones, neutrones y electrones hay en el ion $Al^{3+}$? (El Aluminio, $Al$, tiene $Z=13$ y $A=27$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Protones: 13. Neutrones: $27 - 13 = 14$. Electrones: El átomo neutro tiene 13 electrones, pero al ser un ion con carga $+3$, ha perdido 3. Por lo tanto, tiene $13 - 3 = 10$ electrones.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> El átomo de Oxígeno ($O$) tiene un número atómico 8. ¿Cuál es su número másico si tiene 8 neutrones? ¿Y si tiene 10?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Si tiene 8 neutrones: $A = Z + n^0 = 8 + 8 = 16$.
+                                    <br>Si tiene 10 neutrones: $A = Z + n^0 = 8 + 10 = 18$.
+                                    <br>Estos son dos isótopos diferentes del oxígeno.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Configuración Electrónica y Números Cuánticos",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Configuración Electrónica</h4>
+                    <p>
+                        La **configuración electrónica** es la forma en que los electrones se distribuyen en los distintos orbitales de un átomo. Un orbital no es una órbita, sino una región tridimensional con una alta probabilidad de encontrar un electrón. La configuración es la clave para entender las propiedades químicas de los elementos.
+                    </p>
+                    <p class="mt-4">
+                        Para determinarla, seguimos tres principios:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Principio de Aufbau:</strong> Los electrones llenan los orbitales de menor a mayor energía. El orden es: $1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p, 6s, 4f, ...$</li>
+                            <li><strong>Regla de Hund:</strong> Cuando se llenan orbitales de igual energía (por ejemplo, los tres orbitales $p$), los electrones se distribuyen de forma individual con el mismo espín, y luego se aparean.</li>
+                            <li><strong>Principio de Exclusión de Pauli:</strong> Cada orbital puede albergar un máximo de dos electrones, y deben tener espines opuestos.</li>
+                        </ul>
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Los Números Cuánticos</h4>
+                    <p>
+                        Un electrón en un átomo se describe completamente por cuatro números cuánticos:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Principal ($n$):</strong> Indica el nivel de energía. Puede ser un entero positivo ($1, 2, 3, ...$).</li>
+                            <li><strong>Azimutal ($l$):</strong> Define el subnivel o forma del orbital. Va de $0$ a $n-1$. Los valores $0, 1, 2, 3$ corresponden a los orbitales $s, p, d, f$ respectivamente.</li>
+                            <li><strong>Magnético ($m_l$):</strong> Describe la orientación del orbital en el espacio. Sus valores van desde $-l$ a $+l$.</li>
+                            <li><strong>Espín ($m_s$):</strong> Indica la dirección del espín del electrón, con valores de $+1/2$ o $-1/2$.</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Escribe la configuración electrónica completa del Calcio ($Ca$), con $Z=20$, y del ion de azufre ($S^{2-}$), con $Z=16$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Calcio ($Ca$): $1s^2 2s^2 2p^6 3s^2 3p^6 4s^2$.</p>
+                                    <p>Ion $S^{2-}$: Gana 2 electrones, total 18. Configuración: $1s^2 2s^2 2p^6 3s^2 3p^6$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Cuál es el conjunto de números cuánticos para el último electrón del Fósforo ($P$), con $Z=15$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Configuración del P: $1s^2 2s^2 2p^6 3s^2 3p^3$. El último electrón está en el subnivel $3p$.
+                                    <br> Los números cuánticos son: $n=3$, $l=1$ (para el orbital $p$), $m_l=1$ (se llena el tercer orbital p) y $m_s=+1/2$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Cuál es la configuración electrónica abreviada del Hierro ($Fe$), con $Z=26$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La configuración del gas noble anterior es la del Argón ($Ar$), $Z=18$. La configuración abreviada del Hierro es $[Ar] 4s^2 3d^6$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Qué números cuánticos son posibles para un electrón en el subnivel $4f$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Para el subnivel $4f$: $n=4$. Para el orbital $f$, $l=3$. Los valores posibles para $m_l$ son $-3, -2, -1, 0, +1, +2, +3$. El valor de $m_s$ puede ser $+1/2$ o $-1/2$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> El último electrón de un átomo tiene los siguientes números cuánticos: $n=3$, $l=1$, $m_l=-1$, $m_s=+1/2$. ¿Cuál es el elemento?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Estos números cuánticos corresponden a un electrón en el orbital $3p$. El átomo tiene una configuración que termina en $...3p^1$. El elemento es el Aluminio ($Al$) con $Z=13$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> ¿Cuál es la configuración electrónica de valencia del Bromo ($Br$), con $Z=35$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La configuración completa del Bromo es $1s^2 2s^2 2p^6 3s^2 3p^6 4s^2 3d^{10} 4p^5$. La capa de valencia es la cuarta, por lo que su configuración de valencia es $4s^2 4p^5$.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "La Tabla Periódica: Grupos y Tendencias",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Organización de los Elementos</h4>
+                    <p>
+                        La **Tabla Periódica** es una herramienta fundamental que organiza los 118 elementos conocidos. No es solo una lista, sino una representación de las propiedades y tendencias periódicas.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-1">
+                        <li><strong>Períodos:</strong> Las 7 filas horizontales. El número de período corresponde al nivel energético más alto ($n$) que ocupan los electrones de valencia.</li>
+                        <li><strong>Grupos:</strong> Las 18 columnas verticales. Los elementos de un mismo grupo tienen propiedades químicas similares porque tienen el mismo número de electrones en su capa de valencia.</li>
+                        <li><strong>Bloques:</strong> Se dividen en $s, p, d$ y $f$ según el tipo de orbital que se está llenando.</li>
+                    </ul>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Clasificación y Familias</h4>
+                    <p>
+                        Los elementos se clasifican en:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Metales:</strong> A la izquierda y centro. Sólidos (excepto el mercurio), buenos conductores, dúctiles y maleables. Incluyen los metales alcalinos (Grupo 1) y alcalinotérreos (Grupo 2).</li>
+                            <li><strong>No Metales:</strong> A la derecha de la tabla. Malos conductores, frágiles. Incluyen los halógenos (Grupo 17) y los gases nobles (Grupo 18).</li>
+                            <li><strong>Metaloides:</strong> En la frontera, con propiedades intermedias. El silicio es un ejemplo clave.</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> El elemento X tiene $Z=12$. ¿En qué período, grupo y bloque se encuentra? ¿Qué tipo de elemento es?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Su configuración electrónica es $1s^2 2s^2 2p^6 3s^2$. Su capa más externa es la 3, por lo que está en el **Período 3**. Tiene 2 electrones en su capa de valencia, por lo que está en el **Grupo 2** y es del **Bloque s**. Es un **Metal Alcalino-Térreo** (Magnesio, $Mg$).</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Por qué el Litio ($Li$) y el Sodio ($Na$) tienen propiedades químicas similares?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Ambos están en el **Grupo 1**, por lo que tienen un solo electrón de valencia, lo que los hace altamente reactivos y con una fuerte tendencia a formar iones $+1$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Qué característica común tienen los elementos del Grupo 18, y por qué son tan poco reactivos?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Todos tienen su capa de valencia completa (8 electrones, excepto el Helio que tiene 2). Esta configuración es extremadamente estable, lo que hace que no necesiten ganar, perder o compartir electrones para alcanzar el octeto, y por lo tanto, su reactividad es muy baja.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> Clasifica el Silicio ($Si$, $Z=14$) y el Potasio ($K$, $Z=19$) como metal, no metal o metaloide.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El Silicio se encuentra en la frontera de la tabla periódica, mostrando propiedades de ambos, por lo que es un **metaloide**. El Potasio se encuentra en el Grupo 1, a la izquierda de la tabla, por lo que es un **metal** alcalino.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> El elemento Y tiene una configuración electrónica de valencia $5s^2 5p^4$. ¿En qué período y grupo se encuentra?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La capa más externa es la 5, por lo tanto, está en el **Período 5**. Tiene 6 electrones de valencia ($2+4$), por lo que está en el **Grupo 16**. Es un no metal (Telurio, $Te$).</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> Nombra un elemento del grupo de los halógenos y otro del grupo de los alcalinos. ¿Qué tienen en común sus reactividades?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Halógeno: Cloro ($Cl$), Flúor ($F$), Bromo ($Br$), etc. Alcalino: Sodio ($Na$), Potasio ($K$), Litio ($Li$), etc. Ambos grupos son altamente reactivos. Los alcalinos pierden fácilmente un electrón, y los halógenos ganan fácilmente un electrón.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Propiedades Periódicas",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Variación de las Propiedades</h4>
+                    <p>
+                        Las **propiedades periódicas** son características que cambian de forma predecible a lo largo de los grupos y períodos. La causa principal de estas tendencias es el cambio en la **carga nuclear efectiva** y el **efecto pantalla** de los electrones internos.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Radio Atómico:</strong>
+                            <p>Aumenta al bajar en un grupo (se añade una nueva capa de electrones, aumentando el tamaño) y disminuye al ir de izquierda a derecha en un período (el aumento de la carga nuclear atrae más fuertemente a los electrones, encogiendo el átomo).
+                            <br><strong>Ejemplo:</strong> El $Na$ es más grande que el $Cl$.</p>
+                        </li>
+                        <li>
+                            <strong>Energía de Ionización:</strong>
+                            <p>La energía necesaria para arrancar un electrón. Disminuye al bajar en un grupo (el electrón está más lejos y menos atraído) y aumenta al ir de izquierda a derecha (el electrón está más fuertemente atraído por el núcleo).
+                            <br><strong>Ejemplo:</strong> La energía de ionización del $F$ es mucho mayor que la del $Li$.</p>
+                        </li>
+                        <li>
+                            <strong>Electronegatividad:</strong>
+                            <p>La capacidad de un átomo para atraer electrones en un enlace. Disminuye al bajar en un grupo y aumenta al ir de izquierda a derecha. El Flúor ($F$) es el elemento más electronegativo, y el Francio ($Fr$) el menos.
+                            <br><strong>Ejemplo:</strong> En un enlace $H-Cl$, el Cl atrae los electrones más fuertemente.</p>
+                        </li>
+                    </ul>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Ordena los siguientes elementos de mayor a menor radio atómico: $Ca$ (Calcio), $Mg$ (Magnesio), $Sr$ (Estroncio).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Estos elementos están en el mismo grupo (Grupo 2). El radio atómico aumenta al bajar en el grupo. Por lo tanto, el orden es: $Sr > Ca > Mg$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Qué elemento tiene una mayor electronegatividad, el Oxígeno ($O$) o el Azufre ($S$)?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Ambos están en el Grupo 16. La electronegatividad disminuye al bajar en un grupo. Por lo tanto, el **Oxígeno (O)** tiene una mayor electronegatividad.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Qué elemento de cada par tiene la mayor energía de ionización?
+                            <ol class="list-decimal list-inside mt-2">
+                                <li>$K$ (Potasio) o $Ar$ (Argón)</li>
+                                <li>$Li$ (Litio) o $Rb$ (Rubidio)</li>
+                            </ol>
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <ol class="list-decimal list-inside">
+                                        <li>El **Argón** ($Ar$). Aumenta de izquierda a derecha en un período.</li>
+                                        <li>El **Litio** ($Li$). Disminuye al bajar en un grupo.</li>
+                                    </ol>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cómo se comparan el radio atómico de un átomo neutro y su catión ($Fe$ vs $Fe^{3+}$)?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El catión es siempre más pequeño que su átomo neutro. Al perder electrones, la carga nuclear efectiva sobre los electrones restantes aumenta, atrayéndolos más fuertemente y encogiendo el átomo. Por lo tanto, el radio de $Fe$ es mayor que el radio de $Fe^{3+}$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> Ordena de menor a mayor energía de ionización: $Al$, $Si$, $S$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Estos elementos están en el mismo período (Período 3). La energía de ionización aumenta de izquierda a derecha. El orden es: $Al < Si < S$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> ¿Cuál es la principal razón por la que el radio atómico disminuye a lo largo de un período?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La carga nuclear efectiva ($Z_{efectiva}$) aumenta, atrayendo a los electrones de la capa de valencia con más fuerza y reduciendo el tamaño del átomo. El efecto pantalla no cambia significativamente porque los electrones se añaden en la misma capa.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Enlaces Químicos: Iónicos, Covalentes y Metálicos",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: ¿Por qué se Enlazan los Átomos?</h4>
+                    <p>
+                        Los **enlaces químicos** son fuerzas de atracción que mantienen unidos a los átomos. La principal motivación para formar enlaces es alcanzar una configuración electrónica más estable, generalmente la de un gas noble, conocida como la **regla del octeto**.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Enlace Iónico:</strong>
+                            <p>Se forma por la **transferencia de electrones** de un metal a un no metal. La gran diferencia de electronegatividad (generalmente > 1.7) hace que un átomo ceda electrones por completo. Se forman iones con cargas opuestas que se atraen electrostáticamente.
+                            <br><strong>Ejemplo:</strong> $Na$ cede un electrón a $Cl$ para formar $NaCl$.</p>
+                        </li>
+                        <li>
+                            <strong>Enlace Covalente:</strong>
+                            <p>Se forma por la **compartición de electrones** entre no metales. La diferencia de electronegatividad es baja o nula. Puede ser **polar** (los electrones se comparten de forma desigual, creando un dipolo) o **no polar** (los electrones se comparten equitativamente).
+                            <br><strong>Ejemplo:</strong> El enlace $O=O$ en el oxígeno molecular es covalente no polar.</p>
+                        </li>
+                        <li>
+                            <strong>Enlace Metálico:</strong>
+                            <p>Ocurre entre átomos de **metales**. Los electrones de valencia se deslocalizan y se mueven libremente en un "mar de electrones" alrededor de los iones metálicos positivos. Esto explica la alta conductividad eléctrica y térmica, y la maleabilidad de los metales.</p>
+                        </li>
+                    </ul>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Identifica el tipo de enlace predominante en las siguientes sustancias: $MgO$, $CH_4$, $Cu$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <ul>
+                                        <li>$MgO$: **Iónico** (metal + no metal).</li>
+                                        <li>$CH_4$: **Covalente** (no metales).</li>
+                                        <li>$Cu$: **Metálico** (metal).</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Por qué el agua ($H_2O$) tiene enlaces covalentes polares y el metano ($CH_4$) no polares, a pesar de que el oxígeno es más electronegativo que el carbono?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La polaridad de una molécula depende de la polaridad de sus enlaces y de su geometría. Los enlaces $O-H$ son polares y la geometría del agua es angular, lo que no permite que los dipolos se cancelen. En el metano, aunque los enlaces $C-H$ son ligeramente polares, la geometría tetraédrica es simétrica y los dipolos se anulan, haciendo que la molécula sea no polar.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Cómo se explican la alta conductividad y la maleabilidad de los metales en términos del enlace metálico?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La conductividad eléctrica y térmica se debe al "mar de electrones" deslocalizados que pueden moverse libremente. La maleabilidad se explica porque los iones metálicos positivos, rodeados por los electrones móviles, pueden deslizarse unos sobre otros sin romper el enlace, a diferencia de los compuestos iónicos que se fracturarían.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> Dibuja la estructura de Lewis para el $CO_2$ y el $N_2$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>$CO_2$: O=C=O (con dos pares de electrones no enlazantes en cada átomo de oxígeno).</p>
+                                    <p>$N_2$: N☰N (con un par de electrones no enlazantes en cada átomo de nitrógeno).</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> Usando la diferencia de electronegatividad, predice el tipo de enlace en $LiCl$ (Li: 0.98, Cl: 3.16) y $PCl_3$ (P: 2.19, Cl: 3.16).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>$LiCl$: $\Delta EN = 3.16 - 0.98 = 2.18$. Como es mayor a 1.7, el enlace es principalmente **iónico**.</p>
+                                    <p>$PCl_3$: $\Delta EN = 3.16 - 2.19 = 0.97$. Como es menor a 1.7, el enlace es **covalente polar**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> ¿Qué tipo de enlace se forma entre los átomos de plata ($Ag$) en un trozo de metal? ¿Qué propiedades le confiere?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Es un **enlace metálico**. Le confiere alta conductividad eléctrica y térmica, maleabilidad y ductilidad.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Fuerzas Intermoleculares y sus Efectos",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Unión entre Moléculas</h4>
+                    <p>
+                        A diferencia de los enlaces químicos, las **fuerzas intermoleculares** son fuerzas de atracción entre moléculas. Son mucho más débiles, pero determinan propiedades físicas como el punto de ebullición, la viscosidad y la solubilidad.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Fuerzas de Van der Waals:</strong> Un término general que incluye:
+                            <ul class="list-disc list-inside ml-4">
+                                <li><strong>Fuerzas de Dispersión de London:</strong> Las más débiles, presentes en todas las moléculas. Surgen de dipolos temporales causados por el movimiento aleatorio de los electrones. Su fuerza aumenta con el tamaño de la molécula.</li>
+                                <li><strong>Fuerzas Dipolo-Dipolo:</strong> Ocurren entre moléculas polares, donde los dipolos permanentes se atraen mutuamente. Son más fuertes que las de London.</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>Puentes de Hidrógeno:</strong>
+                            <p>Un tipo de interacción dipolo-dipolo excepcionalmente fuerte. Ocurre cuando un átomo de hidrógeno, enlazado a un átomo muy electronegativo como $F$, $O$ o $N$, es atraído por un par de electrones no enlazantes de otro átomo electronegativo de otra molécula.</p>
+                            <br><strong>Ejemplo:</strong> Los puentes de hidrógeno son los responsables del alto punto de ebullición del agua.
+                        </li>
+                    </ul>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Ordena las siguientes sustancias de menor a mayor punto de ebullición: $H_2S$, $H_2O$, $He$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $He$ (helio) es una molécula no polar muy pequeña, por lo que solo tiene fuerzas de London muy débiles y el punto de ebullición más bajo. El $H_2S$ es polar y tiene fuerzas dipolo-dipolo. El $H_2O$ forma puentes de hidrógeno, la fuerza más fuerte. El orden es: $He < H_2S < H_2O$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Por qué el hielo flota en el agua líquida?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Esto se debe a los puentes de hidrógeno. En el hielo, las moléculas de agua forman una red cristalina abierta que es menos densa que el agua líquida. Al tener la misma masa y mayor volumen, su densidad disminuye, por lo que flota.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Qué tipo de fuerzas intermoleculares predominan en el $CH_3OH$ (metanol)?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El metanol tiene un enlace $O-H$, lo que le permite formar **puentes de hidrógeno** (la fuerza predominante y más fuerte), además de las fuerzas de dispersión de London y dipolo-dipolo que están presentes en todas las moléculas.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cómo se explican los puntos de ebullición de los halógenos ($F_2$, $Cl_2$, $Br_2$, $I_2$)?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Todos son moléculas no polares, por lo que solo tienen fuerzas de dispersión de London. Estas fuerzas aumentan con el tamaño de la molécula, por lo que el punto de ebullición aumenta a medida que se desciende en el grupo: $F_2 < Cl_2 < Br_2 < I_2$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> ¿Qué tipo de fuerza intermolecular explica por qué el $CCl_4$ (tetracloruro de carbono) es líquido a temperatura ambiente mientras que el $CH_4$ (metano) es gas?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Ambas son moléculas no polares. Sin embargo, el $CCl_4$ es mucho más grande que el $CH_4$, por lo que sus fuerzas de dispersión de London son mucho más fuertes, requiriendo más energía para separarlas, lo que resulta en un punto de ebullición mucho más alto.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> ¿Cuál de las siguientes sustancias es más soluble en agua: $NaCl$, $I_2$ o $CH_4$? Justifica tu respuesta.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El **NaCl** es la más soluble. La regla general es "similar disuelve a similar". El agua es un disolvente polar y el NaCl es un compuesto iónico (polar). Los compuestos no polares como el $I_2$ y el $CH_4$ tienen muy baja solubilidad en agua.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Nomenclatura Inorgánica",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Nomenclatura IUPAC</h4>
+                    <p>
+                        La **nomenclatura inorgánica** es el sistema de reglas para nombrar compuestos, estandarizado por la **IUPAC**. Esto asegura que cualquier químico en el mundo entienda qué compuesto es por su nombre.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Nomenclatura de Stock:</strong>
+                            <p>Utiliza números romanos entre paréntesis para indicar el estado de oxidación del elemento (especialmente para metales con múltiples estados).
+                            <br><strong>Ejemplo:</strong> $FeCl_3$ es "Cloruro de hierro (III)".</p>
+                        </li>
+                        <li>
+                            <strong>Nomenclatura Sistemática:</strong>
+                            <p>Usa prefijos griegos (mono, di, tri, tetra, etc.) para indicar el número de átomos de cada elemento.
+                            <br><strong>Ejemplo:</strong> $N_2O_5$ es "Pentóxido de dinitrógeno".</p>
+                        </li>
+                        <li>
+                            <strong>Nomenclatura Tradicional:</strong>
+                            <p>Utiliza prefijos y sufijos para indicar los estados de oxidación. Aunque es más antigua, se sigue usando.
+                            <br><strong>Ejemplo:</strong> $FeO$ es "Óxido ferroso" y $Fe_2O_3$ es "Óxido férrico".</p>
+                        </li>
+                    </ul>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Nombra el compuesto $MnO_2$ usando los tres sistemas de nomenclatura.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <ul>
+                                        <li>**Stock:** Óxido de manganeso (IV)</li>
+                                        <li>**Sistemática:** Dióxido de manganeso</li>
+                                        <li>**Tradicional:** Óxido mangánico</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Cuál es la fórmula del "Ácido perclórico"?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El prefijo "per-" y el sufijo "-ico" indican el estado de oxidación más alto del cloro, que es +7. El ácido perclórico es $HClO_4$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> Nombra el compuesto $Na_2SO_4$ (Sulfato de sodio).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Es un compuesto iónico. El ion sodio tiene carga +1, y el ion sulfato es $SO_4^{2-}$. Por lo tanto, el compuesto es **Sulfato de Sodio**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cuál es la fórmula del "Hidróxido de calcio"?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El calcio es un metal alcalinotérreo con estado de oxidación +2. El ion hidróxido es $OH^-$. Para neutralizar la carga, se necesitan dos iones hidróxido. La fórmula es $Ca(OH)_2$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> Nombra el compuesto $P_2O_5$ usando la nomenclatura sistemática.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La fórmula indica que hay dos átomos de fósforo y cinco de oxígeno. El nombre es **Pentóxido de difósforo**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> Escribe la fórmula del "Óxido de cromo (VI)".
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El cromo tiene estado de oxidación +6, y el oxígeno -2. Para neutralizar la carga, se necesitan tres oxígenos por cada cromo. La fórmula es $CrO_3$.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "El Mol y Masa Molar",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Cantidad de Sustancia</h4>
+                    <p>
+                        El **mol** es la unidad de cantidad de sustancia en el Sistema Internacional. Se define como la cantidad que contiene exactamente $6.022 \times 10^{23}$ partículas, un valor conocido como el **Número de Avogadro ($N_A$)**. Es un puente entre el mundo microscópico de los átomos y el mundo macroscópico de los gramos.
+                    </p>
+                    <p class="mt-4">
+                        $1 \text{ mol} = N_A = 6.022 \times 10^{23} \text{ partículas}$.
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Masa Molar (M)</h4>
+                    <p>
+                        La **masa molar (M)** es la masa de un mol de una sustancia, expresada en gramos por mol (g/mol). Su valor numérico es idéntico a la masa atómica (para átomos) o a la masa molecular (para compuestos) en unidades de masa atómica (uma).
+                    </p>
+                    <p class="mt-4">
+                        <strong>Relación clave:</strong> $n = \frac{m}{M}$, donde $n$ es la cantidad en moles, $m$ es la masa en gramos, y $M$ es la masa molar.
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> ¿Cuántos moles hay en 100 g de Carbonato de Calcio ($CaCO_3$)? (Masas atómicas: $Ca=40$, $C=12$, $O=16$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Masa molar de $CaCO_3 = 40 + 12 + 3(16) = 100$ g/mol.
+                                    <br>Moles = $\frac{100g}{100g/mol} = 1$ mol.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Cuántas moléculas de agua ($H_2O$) hay en 180 gramos? (Masa molar del agua es 18 g/mol).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Moles = $\frac{180g}{18g/mol} = 10$ moles.
+                                    <br>Moléculas = $10 \text{ moles} \times (6.022 \times 10^{23} \text{ moléculas/mol}) = 6.022 \times 10^{24}$ moléculas.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> Si tienes $3.011 \times 10^{23}$ átomos de Cobre ($Cu$), ¿cuántos gramos de Cobre tienes? (Masa molar del $Cu$ es 63.5 g/mol).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Primero, calcula los moles: $n = \frac{3.011 \times 10^{23}}{6.022 \times 10^{23}} = 0.5$ moles.
+                                    <br>Luego, la masa: $m = n \times M = 0.5 \text{ moles} \times 63.5 \text{ g/mol} = 31.75$ gramos.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cuál es la masa molar del Ácido Sulfúrico ($H_2SO_4$)? (Masas atómicas: $H=1$, $S=32$, $O=16$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Masa molar de $H_2SO_4 = 2(1) + 32 + 4(16) = 2 + 32 + 64 = 98$ g/mol.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> ¿Cuántos átomos de oxígeno hay en 5 moles de $CO_2$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>En un mol de $CO_2$ hay 2 moles de átomos de oxígeno.
+                                    <br>En 5 moles de $CO_2$ hay $5 \times 2 = 10$ moles de átomos de oxígeno.
+                                    <br>Átomos de oxígeno = $10 \text{ moles} \times (6.022 \times 10^{23} \text{ átomos/mol}) = 6.022 \times 10^{24}$ átomos.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> Se tiene una muestra de 50g de Metano ($CH_4$). ¿Cuántos moles de hidrógeno hay en la muestra? (Masas atómicas: $C=12$, $H=1$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Masa molar del $CH_4 = 12 + 4(1) = 16$ g/mol.
+                                    <br>Moles de $CH_4 = \frac{50g}{16g/mol} = 3.125$ moles.
+                                    <br>Como hay 4 átomos de hidrógeno por molécula de metano, los moles de hidrógeno son: $3.125 \times 4 = 12.5$ moles.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Estequiometría y Rendimiento de Reacción",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Estequiometría y el Balanceo</h4>
+                    <p>
+                        La **estequiometría** nos permite calcular las cantidades de reactivos y productos en una reacción química. Se basa en la **Ley de Conservación de la Masa**, que exige que una ecuación química esté siempre **balanceada**, es decir, que el número de átomos de cada elemento sea el mismo en ambos lados de la ecuación.
+                    </p>
+                    <p class="mt-4">
+                        El método más común es el de **tanteo** (prueba y error). Para reacciones más complejas (redox), se utiliza el método del **ion-electrón**.
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Reactivo Limitante y Rendimiento</h4>
+                    <p>
+                        En la práctica, los reactivos no siempre están en la proporción estequiométrica ideal.
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Reactivo Limitante:</strong> Se consume por completo primero y determina la cantidad máxima de producto que se puede formar.</li>
+                            <li><strong>Reactivo en Exceso:</strong> El reactivo que sobra una vez que la reacción ha terminado.</li>
+                            <li><strong>Rendimiento Porcentual:</strong> Es la eficiencia de una reacción, calculada como el cociente entre el rendimiento real (lo que se obtiene en el laboratorio) y el rendimiento teórico (la cantidad máxima calculada estequiométricamente), multiplicado por 100.
+                            <br> Fórmula: $Rendimiento \% = \frac{Rendimiento\ Real}{Rendimiento\ Teórico} \times 100$</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> En la reacción de formación de amoníaco: $N_2 + 3H_2 \rightarrow 2NH_3$. Si se tienen 10g de $N_2$ y 10g de $H_2$, ¿cuál es el reactivo limitante? (Masas molares: $N_2=28$, $H_2=2$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Moles de $N_2 = \frac{10}{28} = 0.357$ moles. Moles de $H_2 = \frac{10}{2} = 5$ moles. La proporción estequiométrica es 1:3 ($N_2:H_2$). Se necesitan $0.357 \times 3 = 1.071$ moles de $H_2$. Como tenemos 5 moles, el $H_2$ está en exceso. El **$N_2$ es el reactivo limitante**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> Para la reacción $2H_2 + O_2 \rightarrow 2H_2O$, si se tienen 50g de $H_2$ y 100g de $O_2$, ¿cuál es el reactivo limitante? (Masas molares: $H_2=2$, $O_2=32$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Moles de $H_2 = \frac{50}{2} = 25$ moles. Moles de $O_2 = \frac{100}{32} = 3.125$ moles. La proporción estequiométrica es 2:1 ($H_2:O_2$). Se necesitan $3.125 \times 2 = 6.25$ moles de $H_2$. Como tenemos 25 moles, el $H_2$ está en exceso. El **$O_2$ es el reactivo limitante**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> En el ejercicio anterior, ¿cuántos gramos de agua se producen teóricamente?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La cantidad de producto se basa en el reactivo limitante ($O_2$). La proporción estequiométrica es 1:2 ($O_2:H_2O$). Se producirán $3.125 \times 2 = 6.25$ moles de $H_2O$.
+                                    <br> Masa de $H_2O = 6.25 \text{ moles} \times 18 \text{ g/mol} = 112.5$ gramos.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> La reacción de descomposición del carbonato de calcio es $CaCO_3(s) \rightarrow CaO(s) + CO_2(g)$. Si se calientan 200g de $CaCO_3$, ¿qué masa de $CaO$ se produce? (Masas molares: $CaCO_3=100$, $CaO=56$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Moles de $CaCO_3 = \frac{200g}{100g/mol} = 2$ moles.
+                                    <br>La proporción estequiométrica es 1:1, por lo que se producen 2 moles de $CaO$.
+                                    <br>Masa de $CaO = 2 \text{ moles} \times 56g/mol = 112$ gramos.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> En el Ejercicio 3, si el rendimiento real de la reacción es de 90g de agua, ¿cuál es el rendimiento porcentual?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Rendimiento Teórico = 112.5 g.
+                                    <br>Rendimiento % = $\frac{90g}{112.5g} \times 100\% = 80\%$.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Reacciones Químicas: Tipos y Balanceo Redox",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: Tipos de Reacciones Químicas</h4>
+                    <p>
+                        Las reacciones se clasifican en varias categorías:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Síntesis o Combinación:</strong> $A + B \rightarrow AB$</li>
+                            <li><strong>Descomposición:</strong> $AB \rightarrow A + B$</li>
+                            <li><strong>Sustitución Simple:</strong> $A + BC \rightarrow AC + B$</li>
+                            <li><strong>Sustitución Doble:</strong> $AB + CD \rightarrow AD + CB$</li>
+                            <li><strong>Combustión:</strong> Un compuesto reacciona con oxígeno. Si es completa, los productos son $CO_2$ y $H_2O$.</li>
+                        </ul>
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Reacciones Redox y Balanceo</h4>
+                    <p>
+                        Las **reacciones redox** (de óxido-reducción) implican una transferencia de electrones.
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Oxidación:</strong> Pérdida de electrones (aumenta el estado de oxidación).</li>
+                            <li><strong>Reducción: </strong>Ganancia de electrones (disminuye el estado de oxidación).</li>
+                        </ul>
+                        Para balancear estas reacciones, el método del **ion-electrón** es el más riguroso, balanceando la masa y la carga en cada semirreacción (oxidación y reducción) y luego sumándolas.
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Balancea la siguiente ecuación redox en medio ácido: $MnO_4^- + Fe^{2+} \rightarrow Mn^{2+} + Fe^{3+}$
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La ecuación balanceada es: $MnO_4^- + 8H^+ + 5Fe^{2+} \rightarrow Mn^{2+} + 4H_2O + 5Fe^{3+}$.</p>
+                                    <p>Se balancea el $Fe$ (oxidación, +1 e-) y el $Mn$ (reducción, +5 e-), se multiplican las semirreacciones para igualar electrones y luego se balancean O con $H_2O$ y H con $H^+$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Quién se oxida y quién se reduce en la reacción $Zn(s) + CuSO_4(aq) \rightarrow ZnSO_4(aq) + Cu(s)$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El Zinc ($Zn$) pasa de un estado de oxidación 0 a +2, por lo que **se oxida**. El Cobre ($Cu$) pasa de un estado de oxidación +2 a 0, por lo que **se reduce**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> Clasifica las siguientes reacciones:
+                            <ol class="list-decimal list-inside mt-2">
+                                <li>$2H_2 + O_2 \rightarrow 2H_2O$</li>
+                                <li>$CaCO_3 \rightarrow CaO + CO_2$</li>
+                                <li>$Mg + 2HCl \rightarrow MgCl_2 + H_2$</li>
+                            </ol>
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <ol class="list-decimal list-inside">
+                                        <li>Síntesis o Combinación.</li>
+                                        <li>Descomposición.</li>
+                                        <li>Sustitución Simple.</li>
+                                    </ol>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> Identifica el agente oxidante y el agente reductor en la siguiente reacción: $MnO_2 + 4HCl \rightarrow MnCl_2 + Cl_2 + 2H_2O$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $Mn$ en $MnO_2$ pasa de $+4$ a $+2$, se reduce. Por lo tanto, el $MnO_2$ es el **agente oxidante**.</p>
+                                    <p>El $Cl$ en $HCl$ pasa de $-1$ a $0$ en el $Cl_2$, se oxida. Por lo tanto, el $HCl$ es el **agente reductor**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> ¿Qué es una semirreacción de oxidación? Proporciona un ejemplo.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Es una parte de una reacción redox que muestra la pérdida de electrones. Un ejemplo es la oxidación del zinc: $Zn \rightarrow Zn^{2+} + 2e^-$.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Termoquímica y Cinética",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Energía en las Reacciones</h4>
+                    <p>
+                        La **Termoquímica** estudia los cambios de energía en las reacciones químicas, principalmente en forma de calor. El cambio de entalpía ($\Delta H$) es la medida del calor absorbido o liberado a presión constante.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-1">
+                        <li><strong>Reacción Exotérmica:</strong> Libera calor al entorno. El sistema pierde energía. $\Delta H < 0$. Ejemplo: la combustión.</li>
+                        <li><strong>Reacción Endotérmica:</strong> Absorbe calor del entorno. El sistema gana energía. $\Delta H > 0$. Ejemplo: la fotosíntesis.</li>
+                    </ul>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: La Velocidad de las Reacciones</h4>
+                    <p>
+                        La **Cinética Química** se centra en la velocidad de las reacciones. Los factores que la afectan son:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Concentración:</strong> A mayor concentración, más colisiones entre partículas.</li>
+                            <li><strong>Temperatura:</strong> Aumenta la energía cinética y la frecuencia de colisiones efectivas.</li>
+                            <li><strong>Superficie de contacto:</strong> En sólidos, a mayor superficie, mayor velocidad.</li>
+                            <li><strong>Catalizadores:</strong> Sustancias que aceleran la reacción al disminuir la **energía de activación** sin consumirse en el proceso.</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> ¿Qué es la energía de activación y cómo la afecta un catalizador?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La energía de activación es la barrera energética mínima que deben superar los reactivos para iniciar una reacción. Un catalizador la disminuye, proporcionando un camino alternativo de reacción con menor energía, lo que aumenta la velocidad.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Es la reacción de combustión de la glucosa ($C_6H_{12}O_6$) exotérmica o endotérmica? ¿Qué indica su signo de $\Delta H$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La combustión es una reacción que libera calor, por lo que es **exotérmica**. El signo de $\Delta H$ para esta reacción sería **negativo**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Por qué la carne picada se cocina más rápido que un trozo entero de carne del mismo peso?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Esto se debe a la **superficie de contacto**. Al picar la carne, se aumenta enormemente el área de contacto con el calor, lo que acelera la reacción química de cocción.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cómo afecta un aumento de temperatura a la velocidad de reacción?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Un aumento de temperatura aumenta la energía cinética de las partículas, lo que provoca más colisiones y, lo que es más importante, un mayor número de colisiones con la energía suficiente para superar la energía de activación.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> La reacción $A + B \rightarrow C$ es endotérmica. ¿Cómo afectaría una disminución de la temperatura a la velocidad de la reacción y al $\Delta H$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Una disminución de la temperatura **disminuye la velocidad** de la reacción. El $\Delta H$ de la reacción no cambia, ya que es una propiedad termodinámica de la reacción, no dependiente de la velocidad.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Equilibrio y Ácidos/Bases",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: El Equilibrio Químico</h4>
+                    <p>
+                        El **equilibrio químico** se alcanza en una reacción reversible cuando la velocidad de la reacción directa es igual a la de la reacción inversa. Aunque las concentraciones de reactivos y productos son constantes, la reacción sigue ocurriendo en ambos sentidos, es un estado **dinámico**.
+                    </p>
+                    <p class="mt-4">
+                        El **Principio de Le Châtelier** nos permite predecir cómo un sistema en equilibrio reaccionará a una perturbación (cambio de concentración, presión o temperatura), desplazándose en la dirección que contrarreste el cambio.
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Teorías de Ácidos y Bases</h4>
+                    <p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Arrhenius:</strong> Ácido produce $H^+$ en agua; base produce $OH^-$.</li>
+                            <li><strong>Brönsted-Lowry:</strong> Ácido es un **donador de protones ($H^+$)** y base es un **aceptor de protones**. Esta teoría es más amplia y permite definir pares ácido-base conjugados.</li>
+                            <li><strong>Lewis:</strong> Ácido es un aceptor de pares de electrones; base es un donador de pares de electrones. Es la definición más general.</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Para la reacción $N_2(g) + 3H_2(g) \rightleftharpoons 2NH_3(g)$, si se añade más $N_2$, ¿hacia dónde se desplazará el equilibrio? ¿Y si se aumenta la temperatura (es exotérmica)?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Añadir más $N_2$ (reactivo) desplaza el equilibrio **hacia la derecha**, para consumir el exceso. Si la reacción es exotérmica, el calor es un producto. Aumentar la temperatura desplaza el equilibrio **hacia la izquierda**, para consumir ese "producto".</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> En la reacción $H_2O + NH_3 \rightleftharpoons NH_4^+ + OH^-$, identifica el par ácido-base conjugado según la teoría de Brönsted-Lowry.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El agua ($H_2O$) dona un protón, actuando como **ácido**, y la amoníaco ($NH_3$) lo acepta, actuando como **base**. El ion amonio ($NH_4^+$) es el ácido conjugado de la amoníaco, y el ion hidróxido ($OH^-$) es la base conjugada del agua.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Qué es una disolución tampón y por qué es importante?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Una disolución tampón es una mezcla de un ácido débil y su base conjugada, o de una base débil y su ácido conjugado. Es importante porque resiste los cambios bruscos de pH al añadir pequeñas cantidades de ácido o base fuerte. Son vitales en sistemas biológicos (como la sangre) y en muchos procesos industriales.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> Para la reacción $2SO_2(g) + O_2(g) \rightleftharpoons 2SO_3(g)$ (exotérmica), ¿cómo afecta un aumento de presión al equilibrio?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Un aumento de presión desplaza el equilibrio hacia el lado con menos moles de gas. Los reactivos tienen $2+1=3$ moles de gas, y los productos tienen 2. Por lo tanto, el equilibrio se desplaza **hacia la derecha**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> Identifica el ácido y la base de Lewis en la reacción $BF_3 + NH_3 \rightarrow F_3B-NH_3$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $BF_3$ acepta un par de electrones del $NH_3$, por lo que es el **ácido de Lewis**. El $NH_3$ dona el par de electrones, por lo que es la **base de Lewis**.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "pH y Disoluciones",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: La Escala de pH</h4>
+                    <p>
+                        El **pH** es una medida de la acidez o basicidad de una disolución, definida como:
+                        <br> $pH = -\log[H_3O^+]$
+                    </p>
+                    <p class="mt-4">
+                        La escala va de 0 a 14:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>pH < 7:</strong> Ácido</li>
+                            <li><strong>pH = 7:</strong> Neutro</li>
+                            <li><strong>pH > 7:</strong> Básico</li>
+                        </ul>
+                    </p>
+                    <p class="mt-4">
+                        La relación entre pH y pOH (medida de la basicidad) es: $pH + pOH = 14$.
+                    </p>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Ácidos y Bases Fuertes y Débiles</h4>
+                    <p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Fuertes:</strong> Se disocian completamente en agua. El cálculo de pH es directo a partir de la concentración inicial.</li>
+                            <li><strong>Débiles:</strong> Se disocian solo parcialmente. El cálculo de pH requiere el uso de las constantes de equilibrio de acidez ($K_a$) o basicidad ($K_b$).</li>
+                            <li><strong>Disoluciones Tampón:</strong> Mantienen el pH casi constante al añadir pequeñas cantidades de ácido o base. Son cruciales en sistemas biológicos.</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Calcula el pH de una disolución de $HCl$ 0.05 M.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $HCl$ es un ácido fuerte, por lo que $[H_3O^+] = 0.05$ M.
+                                    <br> $pH = -\log(0.05) = 1.3$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> Una disolución tiene un $[OH^-]$ de $1 \times 10^{-4}$ M. ¿Cuál es su pH?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>pOH = $-\log(1 \times 10^{-4}) = 4$.
+                                    <br> $pH = 14 - pOH = 14 - 4 = 10$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Cuál es la concentración de iones $H_3O^+$ en una disolución con pH 8.5?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>$[H_3O^+] = 10^{-pH} = 10^{-8.5} = 3.16 \times 10^{-9}$ M.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cómo se clasifica una disolución de hidróxido de sodio ($NaOH$) con pH 12?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Dado que el pH > 7, la disolución es **básica**. El $NaOH$ es una base fuerte.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> Calcula el pH de una disolución de $KOH$ 0.001 M.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $KOH$ es una base fuerte, por lo que $[OH^-] = 0.001$ M.
+                                    <br> pOH = $-\log(0.001) = 3$.
+                                    <br> $pH = 14 - pOH = 14 - 3 = 11$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 6:</strong> Se mezclan 50 ml de una disolución de $HCl$ 0.1 M con 50 ml de agua. ¿Cuál es el nuevo pH?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La concentración original de $H^+$ es 0.1 M. El volumen total es de 100 ml.
+                                    <br> Concentración final de $H^+ = (0.1 \text{ M} \times 50 \text{ ml}) / 100 \text{ ml} = 0.05$ M.
+                                    <br> $pH = -\log(0.05) = 1.3$.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Electroquímica: Celdas y Potenciales",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: Reacciones Redox y Corriente Eléctrica</h4>
+                    <p>
+                        La **electroquímica** estudia la relación entre las reacciones químicas (especialmente las redox) y la electricidad.
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Celdas Galvánicas (Pilas):</strong> Usan una reacción redox **espontánea** para producir corriente eléctrica. El **ánodo** es el electrodo negativo (oxidación) y el **cátodo** es el positivo (reducción).
+                        </li>
+                        <li>
+                            <strong>Celdas Electrolíticas:</strong> Usan una fuente de energía externa para forzar una reacción redox **no espontánea**. Se usan para procesos como la electrólisis.
+                        </li>
+                    </ul>
+                    <hr class="my-6 border-gray-600">
+                    <h4 class="font-bold text-2xl mb-4">Módulo 2: Potencial de Reducción Estándar ($E^0$)</h4>
+                    <p>
+                        El potencial de reducción estándar ($E^0$) mide la tendencia de una semirreacción a ocurrir como reducción. Se mide en voltios (V).
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Un potencial positivo indica una gran tendencia a reducirse.</li>
+                            <li>El potencial de celda ($E_{celda}^0$) se calcula como: $E_{celda}^0 = E_{cátodo}^0 - E_{ánodo}^0$.</li>
+                            <li>Si $E_{celda}^0 > 0$, la reacción es espontánea (celda galvánica).</li>
+                        </ul>
+                    </p>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> Dada la celda $Zn(s)|Zn^{2+}(aq)||Cu^{2+}(aq)|Cu(s)$, si los potenciales estándar son $E^0(Zn^{2+}/Zn) = -0.76V$ y $E^0(Cu^{2+}/Cu) = +0.34V$, calcula el potencial de la celda.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $Zn$ tiene el potencial de reducción más bajo, por lo que se oxida (es el ánodo). El $Cu$ se reduce (cátodo).
+                                    <br> $E_{celda}^0 = E_{cátodo}^0 - E_{ánodo}^0 = (+0.34V) - (-0.76V) = +1.10V$.
+                                    <br> Como el potencial es positivo, la reacción es espontánea.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> ¿Qué proceso ocurre en el ánodo y en el cátodo de una celda galvánica?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>En el **ánodo** se produce la **oxidación** (pérdida de electrones). En el **cátodo** se produce la **reducción** (ganancia de electrones).</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Cómo se diferencia una celda galvánica de una celda electrolítica en términos de espontaneidad y flujo de electrones?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Una **celda galvánica** usa una reacción espontánea para generar energía eléctrica ($E_{celda}^0 > 0$). Los electrones fluyen del ánodo al cátodo de forma natural. Una **celda electrolítica** requiere energía externa para forzar una reacción no espontánea ($E_{celda}^0 < 0$). Los electrones se mueven en dirección contraria al flujo natural.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cómo cambia el potencial de celda de una pila si se aumenta la concentración de los productos?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Según el Principio de Le Châtelier, aumentar la concentración de productos desplaza el equilibrio de la reacción hacia los reactivos. Esto hace que la reacción directa (espontánea) sea menos favorable, por lo que el potencial de la celda **disminuye**.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> La electrólisis del agua es una reacción no espontánea. ¿Por qué el agua pura es un mal conductor de la electricidad y qué se le añade para que se pueda realizar la electrólisis?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El agua pura no tiene suficientes iones libres para conducir la electricidad. Para realizar la electrólisis, se le añade un electrolito (como un ácido o una base) para aumentar la concentración de iones y permitir el flujo de corriente.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Repaso 1: Fundamentos y Enlaces",
+                theme: "fucsia",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: Resumen de la Semana 1</h4>
+                    <p>
+                        En la primera mitad del curso, sentamos las bases de la química. Es crucial que tengas claros los siguientes conceptos:
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Estructura Atómica:</strong> La diferencia entre protones, neutrones y electrones, y cómo $Z$ y $A$ definen a un átomo.
+                        </li>
+                        <li>
+                            <strong>Configuración Electrónica:</strong> La distribución de los electrones y los números cuánticos que los describen.
+                        </li>
+                        <li>
+                            <strong>Propiedades Periódicas:</strong> Las tendencias en la tabla y por qué son importantes para predecir el comportamiento de los elementos.
+                        </li>
+                        <li>
+                            <strong>Enlaces Químicos:</strong> Cómo se unen los átomos a través de enlaces iónicos, covalentes y metálicos, y las fuerzas intermoleculares que actúan entre las moléculas.
+                        </li>
+                    </ul>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> ¿Cuál es el tipo de enlace en el $Br_2$ y en el $KBr$? Explica las diferencias.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El $Br_2$ es un enlace **covalente no polar** (dos no metales idénticos). El $KBr$ es un enlace **iónico** (metal + no metal) con una gran diferencia de electronegatividad, por lo que el K cede un electrón al Br.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> Ordena de menor a mayor electronegatividad: $Cs$, $N$, $C$.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La electronegatividad aumenta de izquierda a derecha y de abajo a arriba en la tabla periódica. El Cesio ($Cs$) está en la esquina inferior izquierda (más bajo), el Carbono ($C$) está en el centro, y el Nitrógeno ($N$) está a su derecha. Por lo tanto, el orden es: $Cs < C < N$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Qué propiedad explica el alto punto de ebullición del agua?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>La presencia de **puentes de hidrógeno** entre las moléculas de agua. Esta es una fuerza intermolecular muy fuerte que requiere una gran cantidad de energía para romperse y permitir que el agua cambie a estado gaseoso.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> ¿Cuántos protones, neutrones y electrones tiene el ion $O^{2-}$ si el oxígeno tiene $Z=8$ y $A=16$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Protones: 8. Neutrones: $16 - 8 = 8$. Electrones: El átomo neutro tiene 8, pero el ion ha ganado 2, por lo que tiene $8 + 2 = 10$ electrones.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> Escribe la configuración electrónica abreviada del ion $Ca^{2+}$ ($Z=20$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El átomo neutro tiene 20 electrones. El ion $Ca^{2+}$ ha perdido 2 electrones, por lo que tiene 18. Su configuración es la misma que la del gas noble Argón ($Ar$). La configuración abreviada es $[Ar]$.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "Repaso 2: Cálculos y Reacciones",
+                theme: "rojo",
+                theory: `
+                    <h4 class="font-bold text-2xl mb-4">Módulo 1: Resumen de la Semana 2</h4>
+                    <p>
+                        En la segunda mitad del curso, nos enfocamos en los aspectos cuantitativos de la química y las reacciones. Estos son los puntos clave:
+                    </p>
+                    <ul class="list-disc list-inside mt-4 space-y-4">
+                        <li>
+                            <strong>Mol y Masa Molar:</strong> La base de los cálculos químicos. La relación entre masa, moles y número de partículas.
+                        </li>
+                        <li>
+                            <strong>Estequiometría:</strong> Cómo usar ecuaciones balanceadas para calcular las cantidades de reactivos y productos. El concepto de reactivo limitante.
+                        </li>
+                        <li>
+                            <strong>Termoquímica y Cinética:</strong> La energía de las reacciones ($\Delta H$) y su velocidad.
+                        </li>
+                        <li>
+                            <strong>Equilibrio y pH:</strong> El principio de Le Châtelier, y cómo calcular el pH de disoluciones ácidas y básicas.
+                        </li>
+                        <li>
+                            <strong>Electroquímica:</strong> La relación entre las reacciones redox y la producción de electricidad.
+                        </li>
+                    </ul>
+                `,
+                exercises: `
+                    <h4 class="font-bold text-2xl mb-4">Ejercicios para Hoy</h4>
+                    <ul class="list-disc list-inside space-y-4">
+                        <li><strong>Ejercicio 1:</strong> ¿Cuántos gramos de $CO_2$ se producen al quemar 120g de metano ($CH_4$) si el rendimiento es del 80%?
+                            <br> ($CH_4 + 2O_2 \rightarrow CO_2 + 2H_2O$, Masas molares: $CH_4=16$, $CO_2=44$).
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>1. Moles de $CH_4 = \frac{120g}{16g/mol} = 7.5$ moles.
+                                    <br>2. Moles de $CO_2$ teóricos = 7.5 moles (proporción 1:1).
+                                    <br>3. Masa de $CO_2$ teórica = $7.5 \text{ moles} \times 44g/mol = 330g$.
+                                    <br>4. Masa real = $330g \times 0.80 = 264g$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 2:</strong> Calcula el pH de una disolución con una concentración de $[H^+]$ de $2.5 \times 10^{-6}$ M.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>$pH = -\log(2.5 \times 10^{-6}) = 5.6$.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 3:</strong> ¿Qué ocurrirá en un equilibrio si se aumenta la presión de un sistema que contiene $N_2(g) + 3H_2(g) \rightleftharpoons 2NH_3(g)$?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Según el Principio de Le Châtelier, el sistema se desplazará hacia donde haya menor número de moles de gas para contrarrestar el aumento de presión. En este caso, hay 4 moles de gas en los reactivos ($1+3$) y 2 en los productos. El equilibrio se desplazará **hacia la derecha** (produciendo más amoníaco).</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 4:</strong> Nombra el compuesto $Fe_2O_3$ y clasifícalo como óxido básico o ácido.
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>El compuesto es **Óxido de hierro (III)**. Es un **óxido básico**, ya que está formado por un metal (hierro) y oxígeno.</p>
+                                </div>
+                            </details>
+                        </li>
+                        <li><strong>Ejercicio 5:</strong> En la reacción de oxidación del cobre ($Cu \rightarrow Cu^{2+} + 2e^-$), ¿cuántos electrones se transfieren por mol de cobre?
+                            <details>
+                                <summary>Mostrar Solución</summary>
+                                <div>
+                                    <p><strong>Solución:</strong></p>
+                                    <p>Por cada átomo de cobre que se oxida, se pierden 2 electrones. Por lo tanto, por cada mol de cobre, se transfieren **2 moles de electrones**.</p>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                `
+            }
+        ];
+
+        let currentDay = 1;
+        const totalDays = days.length;
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const dayTitle = document.getElementById('day-title');
+        const dailyContent = document.getElementById('daily-content');
+        const mainCard = document.querySelector('.main-card');
+        const progressBar = document.getElementById('progress-bar');
+        const calendarContainer = document.getElementById('calendar');
+        const theoryTabBtn = document.getElementById('theory-tab-btn');
+        const exercisesTabBtn = document.getElementById('exercises-tab-btn');
+
+        let currentTab = 'theory';
+
+        function renderMath() {
+            renderMathInElement(dailyContent, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false },
+                    { left: "\\(", right: "\\)", display: false },
+                    { left: "\\[", right: "\\]", display: true }
+                ]
+            });
+        }
+
+        function updateDisplay() {
+            // Elimina la clase para la animación
+            dailyContent.classList.remove('is-visible');
+
+            // Espera a que la transición termine para cambiar el contenido
+            setTimeout(() => {
+                const dayData = days[currentDay - 1];
+
+                // Actualizar título
+                dayTitle.innerHTML = `<span class="${dayData.theme}-tema font-bold">Día ${currentDay}: ${dayData.title}</span>`;
+
+                // Actualizar contenido según la pestaña seleccionada
+                if (currentTab === 'theory') {
+                    dailyContent.innerHTML = dayData.theory;
+                } else {
+                    dailyContent.innerHTML = dayData.exercises;
+                }
+                renderMath();
+
+                // Actualizar estilo del marco y botones
+                const isRojo = dayData.theme === "rojo";
+                if (isRojo) {
+                    mainCard.classList.remove('fucsia-tema');
+                    mainCard.classList.add('rojo-tema');
+                    progressBar.classList.remove('progress-bar-fill-fucsia');
+                    progressBar.classList.add('progress-bar-fill-rojo');
+                    nextBtn.classList.remove('bg-fuchsia-600', 'hover:bg-fuchsia-500');
+                    nextBtn.classList.add('bg-red-600', 'hover:bg-red-500');
+                    theoryTabBtn.classList.add('rojo');
+                    exercisesTabBtn.classList.add('rojo');
+                    theoryTabBtn.classList.toggle('active', currentTab === 'theory');
+                    exercisesTabBtn.classList.toggle('active', currentTab === 'exercises');
+                } else {
+                    mainCard.classList.remove('rojo-tema');
+                    mainCard.classList.add('fucsia-tema');
+                    progressBar.classList.remove('progress-bar-fill-rojo');
+                    progressBar.classList.add('progress-bar-fill-fucsia');
+                    nextBtn.classList.remove('bg-red-600', 'hover:bg-red-500');
+                    nextBtn.classList.add('bg-fuchsia-600', 'hover:bg-fuchsia-500');
+                    theoryTabBtn.classList.remove('rojo');
+                    exercisesTabBtn.classList.remove('rojo');
+                    theoryTabBtn.classList.toggle('active', currentTab === 'theory');
+                    exercisesTabBtn.classList.toggle('active', currentTab === 'exercises');
+                }
+
+                // Actualizar barra de progreso
+                const progressPercentage = (currentDay / totalDays) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+
+                // Actualizar botones de navegación
+                prevBtn.disabled = currentDay === 1;
+                nextBtn.disabled = currentDay === totalDays;
+                prevBtn.classList.toggle('opacity-50', prevBtn.disabled);
+                nextBtn.classList.toggle('opacity-50', nextBtn.disabled);
+                prevBtn.classList.toggle('cursor-not-allowed', prevBtn.disabled);
+                nextBtn.classList.toggle('cursor-not-allowed', nextBtn.disabled);
+
+                // Actualizar calendario
+                const calendarButtons = calendarContainer.querySelectorAll('button');
+                calendarButtons.forEach(btn => {
+                    btn.classList.remove('active', 'rojo');
+                    const day = parseInt(btn.dataset.day);
+                    if (day === currentDay) {
+                        btn.classList.add('active');
+                        if (days[day-1].theme === "rojo") {
+                            btn.classList.add('rojo');
+                        }
+                    }
+                });
+
+                // Activa la animación después de que el contenido se haya cargado
+                dailyContent.classList.add('is-visible');
+            }, 500); // El tiempo de espera debe coincidir con la duración de la transición
+        }
+
+        function createCalendarButtons() {
+            for (let i = 1; i <= totalDays; i++) {
+                const button = document.createElement('button');
+                button.textContent = i;
+                button.dataset.day = i;
+                button.classList.add('px-3', 'py-2', 'text-center', 'rounded-lg', 'border', 'border-transparent', 'hover:bg-gray-600', 'transition-colors', 'calendar-btn');
+                button.addEventListener('click', () => {
+                    currentDay = i;
+                    currentTab = 'theory'; // Volver a la pestaña de teoría al cambiar de día
+                    updateDisplay();
+                });
+                calendarContainer.appendChild(button);
+            }
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentDay > 1) {
+                currentDay--;
+                currentTab = 'theory'; // Volver a la pestaña de teoría al cambiar de día
+                updateDisplay();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentDay < totalDays) {
+                currentDay++;
+                currentTab = 'theory'; // Volver a la pestaña de teoría al cambiar de día
+                updateDisplay();
+            }
+        });
+
+        theoryTabBtn.addEventListener('click', () => {
+            currentTab = 'theory';
+            updateDisplay();
+        });
+
+        exercisesTabBtn.addEventListener('click', () => {
+            currentTab = 'exercises';
+            updateDisplay();
+        });
+
+        // Cargar el primer día al iniciar
+        window.onload = () => {
+            createCalendarButtons();
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
